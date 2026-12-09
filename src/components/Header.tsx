@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/LanguageProvider";
 import LanguageSwitcher from "@/i18n/LanguageSwitcher";
+import UserMenu from "@/components/UserMenu";
 
 export default function Header() {
   const { t } = useI18n();
@@ -31,7 +32,7 @@ export default function Header() {
         {/* Primary navigation (buy side) */}
         <nav className="ml-8 hidden items-center gap-6 md:flex">
           {navLinks.map((link) => (
-            <Link
+              <Link
               key={link.label}
               className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white"
               href={link.href}
@@ -44,12 +45,7 @@ export default function Header() {
         {/* Account + sell actions */}
         <div className="ml-auto flex items-center gap-2 sm:gap-4">
           <LanguageSwitcher />
-          <Link
-            className="hidden text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 sm:inline dark:text-zinc-300 dark:hover:text-white"
-            href="#signin"
-          >
-            {t.header.signIn}
-          </Link>
+          <UserMenu />
           <Link
             className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-sm font-medium text-white shadow transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-400 sm:px-5"
             href="/sell"

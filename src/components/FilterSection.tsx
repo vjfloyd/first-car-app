@@ -1,97 +1,89 @@
 "use client";
 
-import { useState } from "react";
+import Form from "next/form";
+import Link from "next/link";
+import { useFormStatus } from "react-dom";
 import { useI18n } from "@/i18n/LanguageProvider";
 
-export interface FilterDefinition {
-  id: string;
-  label: string;
-  type: "text" | "number" | "select";
-  options?: { label: string; value: string }[];
-  placeholder?: string;
-}
-
-interface FilterValues {
-  [key: string]: string | number | undefined;
-}
-
 interface FilterSectionProps {
-  onFilterChange: (filters: FilterValues) => void;
-  additionalFilters?: FilterDefinition[];
+  brand?: string;
+  maxPrice?: string;
+  year?: string;
 }
 
-export default function FilterSection({ onFilterChange, additionalFilters = [] }: FilterSectionProps) {
-  const { t } = useI18n();
-  const [filters, setFilters] = useState<FilterValues>({
-    brand: "",
-    maxPrice: "",
-    year: "",
-  });
-
-  const baseFilters: FilterDefinition[] = [
-    { id: "brand", label: t.filters.brand, type: "text", placeholder: t.filters.brandPlaceholder },
-    { id: "maxPrice", label: t.filters.maxPrice, type: "number", placeholder: t.filters.maxPricePlaceholder },
-    { id: "year", label: t.filters.year, type: "number", placeholder: t.filters.yearPlaceholder },
-  ];
-
-  const allFilters = [...baseFilters, ...additionalFilters];
-
-  const handleChange = (id: string, value: string) => {
-    const newFilters = { ...filters, [id]: value };
-    setFilters(newFilters);
-    onFilterChange(newFilters);
-  };
+function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
+  const { pending } = useFormStatus();
 
   return (
-    <section className="w-full py-8 bg-zinc-50 dark:bg-zinc-900 border-b">
-      <div className="container px-4 md:px-6 mx-auto">
-        <h2 className="text-xl font-bold mb-6">{t.filters.title}</h2>
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {allFilters.map((filter) => (
-            <div key={filter.id} className="flex flex-col space-y-2">
-              <label htmlFor={filter.id} className="text-sm font-medium">
-                {filter.label}
-              </label>
-              {filter.type === "select" ? (
-                <select
-                  id={filter.id}
-                  className="rounded-md border border-zinc-200 bg-white p-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
-                  value={filters[filter.id] || ""}
-                  onChange={(e) => handleChange(filter.id, e.target.value)}
-                >
-                  <option value="">{t.filters.all} {filter.label}</option>
-                  {filter.options?.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  id={filter.id}
-                  type={filter.type}
-                  placeholder={filter.placeholder}
-                  className="rounded-md border border-zinc-200 bg-white p-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
-                  value={filters[filter.id] || ""}
-                  onChange={(e) => handleChange(filter.id, e.target.value)}
-                />
-              )}
-            </div>
-          ))}
-          <div className="flex items-end">
-            <button
-              onClick={() => {
-                const reset = Object.keys(filters).reduce((acc, key) => ({ ...acc, [key]: "" }), {});
-                setFilters(reset);
-                onFilterChange(reset);
-              }}
-              className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-            >
-              {t.filters.clear}
-            </button>
+    <button
+      type="submit"
+      disabled={pending}
+      aria-busy={pending}
+      className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-zinc-900 px-8 text-sm font-medium text-white shadow transition-colors hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+    >
+      {pending ? pendingLabel : label}
+    </button>
+  );
+}
+
+export default function FilterSection({ brand, maxPrice, year }: FilterSectionProps) {
+  const { t } = useI18n();
+
+  return (
+    <div className="w-full rounded-xl border bg-zinc-50 p-4 dark:bg-zinc-900 md:p-6">
+      <h2 className="mb-4 text-xl font-bold">{t.filters.title}</h2>
+      <Form action="" className="flex flex-col gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="brand" className="text-sm font-medium">
+              {t.filters.brand}
+            </label>
+            <input
+              id="brand"
+              name="brand"
+              type="text"
+              defaultValue={brand ?? ""}
+              placeholder={t.filters.brandPlaceholder}
+              className="rounded-md border border-zinc-200 bg-white p-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+            />
+          </div>
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="maxPrice" className="text-sm font-medium">
+              {t.filters.maxPrice}
+            </label>
+            <input
+              id="maxPrice"
+              name="maxPrice"
+              type="number"
+              defaultValue={maxPrice ?? ""}
+              placeholder={t.filters.maxPricePlaceholder}
+              className="rounded-md border border-zinc-200 bg-white p-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+            />
+          </div>
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="year" className="text-sm font-medium">
+              {t.filters.year}
+            </label>
+            <input
+              id="year"
+              name="year"
+              type="number"
+              defaultValue={year ?? ""}
+              placeholder={t.filters.yearPlaceholder}
+              className="rounded-md border border-zinc-200 bg-white p-2 text-sm dark:border-zinc-800 dark:bg-zinc-950"
+            />
           </div>
         </div>
-      </div>
-    </section>
+        <div className="flex items-center gap-4">
+          <SubmitButton label={t.hero.searchButton} pendingLabel={t.featured.loading} />
+          <Link
+            href="/"
+            className="text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+          >
+            {t.filters.clear}
+          </Link>
+        </div>
+      </Form>
+    </div>
   );
 }

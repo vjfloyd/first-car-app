@@ -1,23 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { CarService } from "@/services/CarService";
+import { BrandService } from "@/services/BrandService";
+import { CarBrand } from "@/types/brand";
 import { useI18n } from "@/i18n/LanguageProvider";
 
 export default function SellPage() {
   const { t } = useI18n();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [brands, setBrands] = useState<CarBrand[]>([]);
+  const [brandsLoading, setBrandsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    BrandService.getBrands()
+      .then((data) => {
+        if (active) setBrands(data);
+      })
+      .finally(() => {
+        if (active) setBrandsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     const formData = new FormData(e.currentTarget);
+    const make = formData.get("make") as string;
+    const model = formData.get("model") as string;
     const carData = {
-      name: formData.get("name") as string,
+      name: `${make} ${model}`.trim(),
       price: `$${formData.get("price")}`,
       description: formData.get("description") as string,
       image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=800&auto=format&fit=crop", // Placeholder
@@ -75,13 +97,34 @@ export default function SellPage() {
             <form className="space-y-6" onSubmit={handleSubmit}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">{t.sell.makeModel}</label>
-                  <input 
-                    name="name"
-                    type="text" 
-                    placeholder={t.sell.makeModelPlaceholder} 
-                    className="w-full rounded-md border p-2 text-sm dark:bg-zinc-950 dark:border-zinc-800" 
-                    required 
+                  <label htmlFor="make" className="text-sm font-medium">{t.sell.make}</label>
+                  <select
+                    id="make"
+                    name="make"
+                    defaultValue=""
+                    disabled={brandsLoading}
+                    className="w-full rounded-md border p-2 text-sm dark:bg-zinc-950 dark:border-zinc-800 disabled:opacity-50"
+                    required
+                  >
+                    <option value="" disabled>
+                      {brandsLoading ? t.sell.makesLoading : t.sell.makePlaceholder}
+                    </option>
+                    {brands.map((brand) => (
+                      <option key={brand.id} value={brand.name}>
+                        {brand.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="model" className="text-sm font-medium">{t.sell.model}</label>
+                  <input
+                    id="model"
+                    name="model"
+                    type="text"
+                    placeholder={t.sell.modelPlaceholder}
+                    className="w-full rounded-md border p-2 text-sm dark:bg-zinc-950 dark:border-zinc-800"
+                    required
                   />
                 </div>
                 <div className="space-y-2">

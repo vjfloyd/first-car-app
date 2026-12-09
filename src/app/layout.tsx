@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageProvider, LOCALE_COOKIE } from "@/i18n/LanguageProvider";
+import { AuthProvider } from "@/auth/AuthProvider";
 import { defaultLocale, getDictionary, isLocale } from "@/i18n/dictionaries";
 
 const geistSans = Geist({
@@ -43,7 +44,9 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <LanguageProvider initialLocale={locale}>{children}</LanguageProvider>
+        <LanguageProvider initialLocale={locale}>
+          <AuthProvider>{children}</AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );
